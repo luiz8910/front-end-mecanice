@@ -1,0 +1,104 @@
+{
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/mechanic/service-orders",
+      "description": "Lista as ordens de servico/propostas fechadas visiveis para a oficina logada, ordenadas da mais recente para a mais antiga.",
+      "auth": "Bearer token (header Authorization)",
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "so_981",
+            "thread_id": "123",
+            "offer_id": "456",
+            "status": "proposal_sent",
+            "title": "Freios dianteiros e alternador",
+            "workshop_name": "Oficina do Joao",
+            "vehicle_summary": "VW Golf 2019 1.4 TSI",
+            "total_amount": 1840.5,
+            "item_count": 3,
+            "created_at": "2026-03-15T13:20:00Z",
+            "submitted_at": "2026-03-15T14:05:00Z",
+            "auto_parts_name": "Autopecas Centro",
+            "seller_name": "Carlos Silva"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/mechanic/service-orders/{service_order_id}",
+      "description": "Retorna o detalhe completo da ordem de servico/invoice para exibicao no formato padrao de OS.",
+      "auth": "Bearer token (header Authorization)",
+      "path_params": {
+        "service_order_id": {
+          "type": "string",
+          "required": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "so_981",
+          "thread_id": "123",
+          "offer_id": "456",
+          "status": "proposal_sent",
+          "title": "Freios dianteiros e alternador",
+          "created_at": "2026-03-15T13:20:00Z",
+          "submitted_at": "2026-03-15T14:05:00Z",
+          "workshop_name": "Oficina do Joao",
+          "vehicle_summary": "VW Golf 2019 1.4 TSI",
+          "request_notes": "Cliente precisa do carro ainda hoje.",
+          "auto_parts": {
+            "name": "Autopecas Centro",
+            "phone": "(11) 4000-1234",
+            "address": "Rua Exemplo, 123 - Centro"
+          },
+          "seller": {
+            "name": "Carlos Silva",
+            "phone": "(11) 99999-1111"
+          },
+          "items": [
+            {
+              "id": "line_1",
+              "requested_item_id": "1",
+              "requested_item_label": "Pastilha de freio dianteira",
+              "description": "Pastilha premium ceramica",
+              "brand": "Cobreq",
+              "part_number": "N-1234",
+              "quantity": 1,
+              "unit_price": 420.0,
+              "line_total": 420.0,
+              "notes": "Pronta entrega"
+            }
+          ],
+          "total_amount": 1840.5
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/offers/{offer_id}/submit",
+      "description": "Ao confirmar o envio do orcamento final, o back-end deve persistir a oferta com status proposal_sent e fechar a cotacao vinculada.",
+      "auth": "Bearer token (header Authorization)",
+      "request_body": {
+        "close_quote": {
+          "type": "boolean",
+          "required": false,
+          "default": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "offer_id": "456",
+          "status": "proposal_sent",
+          "thread_status": "closed",
+          "service_order_id": "so_981",
+          "total_amount": 1840.5
+        }
+      }
+    }
+  ]
+}

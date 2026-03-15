@@ -1,0 +1,350 @@
+{
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/seller/login",
+      "description": "Autentica o vendedor e retorna um JWT válido por 8 horas.",
+      "auth": false,
+      "request_body": {
+        "email": {
+          "type": "string",
+          "required": true,
+          "description": "Email do vendedor."
+        },
+        "password": {
+          "type": "string",
+          "required": true,
+          "min_length": 6,
+          "description": "Senha do vendedor (mínimo 6 caracteres)."
+        }
+      },
+      "request_example": {
+        "email": "carlos@autoparts.com",
+        "password": "senha123"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "eyJhbGciOiJIUzI1NiIs...",
+          "vendor_id": 1,
+          "store_id": 1,
+          "seller_name": "Carlos Silva"
+        },
+        "schema": {
+          "token": {
+            "type": "string",
+            "description": "JWT (HS256) válido por 8h. Armazenar em localStorage como seller_token."
+          },
+          "vendor_id": {
+            "type": "integer",
+            "description": "ID do vendedor autenticado."
+          },
+          "store_id": {
+            "type": "integer",
+            "description": "ID da loja do vendedor."
+          },
+          "seller_name": {
+            "type": "string",
+            "description": "Nome do vendedor."
+          }
+        }
+      },
+      "errors": [
+        { "status": 401, "body": { "detail": "Email ou senha inválidos." }, "description": "Credenciais inválidas." },
+        { "status": 422, "body": { "detail": "..." }, "description": "Dados inválidos (ex: senha < 6 chars)." }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/seller/inbox",
+      "description": "Lista as cotações atribuídas ao vendedor logado (identificado pelo JWT), com filtros e paginação.",
+      "auth": "Bearer token (header Authorization). Claims obrigatórios: vendor_id (int), store_id (int).",
+      "query_params": {
+        "status": {
+          "type": "string",
+          "required": false,
+          "enum": ["NEW", "IN_PROGRESS", "OFFERED", "CLOSED"],
+          "description": "Filtra pelo status. Omitir = todas."
+        },
+        "q": {
+          "type": "string",
+          "required": false,
+          "description": "Busca textual (ILIKE) por request_id, workshop_name, part_number, part_description ou vehicle_summary."
+        },
+        "page": {
+          "type": "integer",
+          "required": false,
+          "default": 1,
+          "description": "Número da página (1-indexed)."
+        },
+        "page_size": {
+          "type": "integer",
+          "required": false,
+          "default": 20,
+          "max": 100,
+          "description": "Itens por página (máximo: 100)."
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "inbox_item_id": "42",
+              "request_id": "REQ-2024-001",
+              "store_id": "1",
+              "vendor_id": "7",
+              "status": "NEW",
+              "created_at": "2026-02-28T12:00:00.000Z",
+              "last_updated_at": "2026-02-28T12:00:00.000Z",
+              "workshop_name": "Oficina do José",
+              "part_number": "7L0698451",
+              "part_description": "Pastilha de freio dianteira",
+              "vehicle_summary": "VW Golf 2019 1.4 TSI",
+              "is_urgent": true,
+              "has_offer": false
+            }
+          ],
+          "page": 1,
+          "page_size": 20,
+          "total": 1
+        },
+        "schema": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "inbox_item_id",
+                "request_id",
+                "store_id",
+                "vendor_id",
+                "status",
+                "created_at",
+                "last_updated_at"
+              ],
+              "properties": {
+                "inbox_item_id": {
+                  "type": "string",
+                  "description": "ID único do item na inbox do vendedor."
+                },
+                "request_id": {
+                  "type": "string",
+                  "description": "ID da solicitação de cotação."
+                },
+                "store_id": {
+                  "type": "string",
+                  "description": "ID da loja à qual o vendedor pertence."
+                },
+                "vendor_id": {
+                  "type": "string",
+                  "description": "ID do vendedor atribuído."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["NEW", "IN_PROGRESS", "OFFERED", "CLOSED"],
+                  "description": "Status atual da cotação na inbox."
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Data/hora de criação (ISO 8601)."
+                },
+                "last_updated_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Data/hora da última atualização (ISO 8601)."
+                },
+                "workshop_name": {
+                  "type": ["string", "null"],
+                  "description": "Nome da oficina que solicitou a cotação."
+                },
+                "part_number": {
+                  "type": ["string", "null"],
+                  "description": "Código da peça solicitada."
+                },
+                "part_description": {
+                  "type": ["string", "null"],
+                  "description": "Descrição da peça solicitada."
+                },
+                "vehicle_summary": {
+                  "type": ["string", "null"],
+                  "description": "Resumo do veículo (ex: 'VW Golf 2019 1.4 TSI')."
+                },
+                "has_offer": {
+                  "type": ["boolean", "null"],
+                  "description": "Se o vendedor já enviou uma oferta para esta cotação."
+                },
+                "is_urgent": {
+                  "type": ["boolean", "null"],
+                  "description": "Se a cotação foi marcada como urgente pela oficina."
+                }
+              }
+            }
+          },
+          "page": {
+            "type": "integer",
+            "description": "Página atual retornada."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Tamanho da página retornada."
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total de itens (Math.ceil(total / page_size) = total de páginas)."
+          }
+        }
+      },
+      "errors": [
+        { "status": 400, "body": { "detail": "Status inválido no body." } },
+        { "status": 401, "body": { "detail": "Sessão expirada. Faça login novamente." } },
+        { "status": 422, "body": { "detail": "Validação do Pydantic falhou." } },
+        { "status": 500, "body": { "detail": "Erro interno do servidor." } }
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/seller/inbox/{inbox_item_id}",
+      "description": "Atualiza o status de um item na inbox do vendedor.",
+      "auth": "Bearer token (header Authorization)",
+      "path_params": {
+        "inbox_item_id": {
+          "type": "string",
+          "required": true,
+          "description": "ID do item na inbox (ex: '42')."
+        }
+      },
+      "request_body": {
+        "status": {
+          "type": "string",
+          "required": true,
+          "enum": ["NEW", "IN_PROGRESS", "OFFERED", "CLOSED"],
+          "description": "Novo status do item."
+        }
+      },
+      "request_example": {
+        "status": "IN_PROGRESS"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true
+        },
+        "schema": {
+          "success": {
+            "type": "boolean",
+            "description": "Indica se a operação foi bem-sucedida."
+          }
+        }
+      },
+      "errors": [
+        { "status": 400, "body": { "detail": "Status inválido no body." } },
+        { "status": 401, "body": { "detail": "Sessão expirada. Faça login novamente." } },
+        { "status": 404, "body": { "detail": "Item não encontrado." } },
+        { "status": 422, "body": { "detail": "Validação do Pydantic falhou." } },
+        { "status": 500, "body": { "detail": "Erro interno do servidor." } }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/seller/inbox/{id}",
+      "description": "Detalhe completo da cotação (workshop, items, events, original_message).",
+      "auth": "Bearer token (header Authorization)",
+      "path_params": {
+        "id": { "type": "string", "required": true, "description": "ID do item na inbox." }
+      },
+      "response": { "status": 200 }
+    },
+    {
+      "method": "GET",
+      "path": "/seller/inbox/{id}/items",
+      "description": "Listar peças da cotação.",
+      "auth": "Bearer token (header Authorization)",
+      "path_params": {
+        "id": { "type": "string", "required": true, "description": "ID do item na inbox." }
+      },
+      "response": { "status": 200, "body": "QuoteItem[]" }
+    },
+    {
+      "method": "POST",
+      "path": "/seller/inbox/{id}/items",
+      "description": "Adicionar peça manual.",
+      "auth": "Bearer token (header Authorization)",
+      "path_params": {
+        "id": { "type": "string", "required": true }
+      },
+      "request_body": {
+        "part_number": { "type": "string", "required": true },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "quantity": { "type": "integer" },
+        "brand": { "type": "string" },
+        "compatibility_note": { "type": "string" }
+      },
+      "response": { "status": 201, "body": "QuoteItem" }
+    },
+    {
+      "method": "PATCH",
+      "path": "/seller/inbox/{id}/items/{item_id}",
+      "description": "Definir preço, selecionar peça, etc.",
+      "auth": "Bearer token (header Authorization)",
+      "path_params": {
+        "id": { "type": "string", "required": true },
+        "item_id": { "type": "string", "required": true }
+      },
+      "request_body": {
+        "price": { "type": "number" },
+        "quantity": { "type": "integer" },
+        "selected": { "type": "boolean" },
+        "brand": { "type": "string" },
+        "compatibility_note": { "type": "string" }
+      },
+      "response": { "status": 200, "body": "QuoteItem" }
+    },
+    {
+      "method": "DELETE",
+      "path": "/seller/inbox/{id}/items/{item_id}",
+      "description": "Remover peça.",
+      "auth": "Bearer token (header Authorization)",
+      "path_params": {
+        "id": { "type": "string", "required": true },
+        "item_id": { "type": "string", "required": true }
+      },
+      "response": { "status": 200, "body": { "success": true } }
+    },
+    {
+      "method": "GET",
+      "path": "/seller/inbox/{id}/events",
+      "description": "Histórico da cotação.",
+      "auth": "Bearer token (header Authorization)",
+      "path_params": {
+        "id": { "type": "string", "required": true }
+      },
+      "response": { "status": 200, "body": "StatusChange[]" }
+    },
+    {
+      "method": "POST",
+      "path": "/seller/inbox/{id}/offer",
+      "description": "Confirmar e enviar orçamento.",
+      "auth": "Bearer token (header Authorization)",
+      "path_params": {
+        "id": { "type": "string", "required": true }
+      },
+      "request_body": {
+        "price": { "type": "number", "required": true },
+        "availability": { "type": "string", "enum": ["IN_STOCK", "ON_ORDER", "UNAVAILABLE"], "required": true },
+        "currency": { "type": "string", "default": "BRL" },
+        "lead_time": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "response": { "status": 200, "body": { "offer_id": "string", "status": "string" } }
+    }
+  ],
+  "status_mapping": {
+    "NEW":         { "label": "Nova",          "tab": "Novas" },
+    "IN_PROGRESS": { "label": "Em andamento",  "tab": "Em andamento" },
+    "OFFERED":     { "label": "Ofertada",      "tab": "Ofertadas" },
+    "CLOSED":      { "label": "Fechada",       "tab": "Fechadas" }
+  }
+}

@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 20% 97%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 222 65% 22%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 220 14% 92%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 220 14% 95%;
+    --muted-foreground: 220 9% 46%;
+
+    --accent: 36 95% 52%;
+    --accent-foreground: 36 95% 10%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 71% 35%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 36 95% 52%;
+    --warning-foreground: 36 95% 10%;
+
+    --border: 220 13% 88%;
+    --input: 220 13% 88%;
+    --ring: 222 65% 22%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 222 65% 16%;
+    --sidebar-foreground: 220 20% 90%;
+    --sidebar-primary: 36 95% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 222 50% 22%;
+    --sidebar-accent-foreground: 220 20% 95%;
+    --sidebar-border: 222 40% 24%;
+    --sidebar-ring: 36 95% 52%;
+    --sidebar-muted: 222 30% 30%;
+  }
+
+  .role-theme-mechanic {
+    --primary: 128 76% 62%;
+    --primary-foreground: 138 52% 12%;
+
+    --accent: 128 70% 54%;
+    --accent-foreground: 138 52% 12%;
+
+    --ring: 128 76% 62%;
+
+    --sidebar-background: 138 46% 14%;
+    --sidebar-foreground: 128 22% 92%;
+    --sidebar-primary: 128 76% 62%;
+    --sidebar-primary-foreground: 138 52% 12%;
+    --sidebar-accent: 138 34% 24%;
+    --sidebar-accent-foreground: 128 22% 96%;
+    --sidebar-border: 138 26% 28%;
+    --sidebar-ring: 128 76% 62%;
+    --sidebar-muted: 138 22% 32%;
+  }
+
+  .dark {
+    --background: 222 47% 6%;
+    --foreground: 210 40% 95%;
+    --card: 222 47% 9%;
+    --card-foreground: 210 40% 95%;
+    --popover: 222 47% 9%;
+    --popover-foreground: 210 40% 95%;
+    --primary: 210 40% 70%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 95%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 36 95% 52%;
+    --accent-foreground: 36 95% 10%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 33% 20%;
+    --input: 217 33% 20%;
+    --ring: 210 40% 70%;
+    --sidebar-background: 222 47% 6%;
+    --sidebar-foreground: 220 20% 85%;
+    --sidebar-primary: 36 95% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 222 40% 14%;
+    --sidebar-accent-foreground: 220 20% 90%;
+    --sidebar-border: 222 30% 16%;
+    --sidebar-ring: 36 95% 52%;
+    --sidebar-muted: 222 30% 20%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+}
+
+@layer components {
+  .badge-new {
+    @apply bg-accent text-accent-foreground;
+  }
+  .badge-in-progress {
+    @apply bg-primary/15 text-primary;
+  }
+  .badge-offered {
+    @apply bg-green-100 text-green-800;
+  }
+  .badge-closed {
+    @apply bg-muted text-muted-foreground;
+  }
+}
